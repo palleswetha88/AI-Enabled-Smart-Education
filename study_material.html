@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartEdu | {{ material.title }}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f7ff;
+            color: #26304a;
+        }
+
+        .lesson-container {
+            max-width: 950px;
+            margin: 35px auto;
+            padding: 0 20px 40px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .back-link {
+            color: #5b50e6;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .lesson-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 8px 28px rgba(52, 65, 110, 0.08);
+        }
+
+        .topic-label {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #efedff;
+            color: #5b50e6;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        h1 {
+            margin: 18px 0 8px;
+            font-size: 30px;
+            line-height: 1.3;
+        }
+
+        .lesson-description {
+            color: #68728a;
+            line-height: 1.7;
+        }
+
+        .progress-area {
+            margin: 25px 0;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            color: #68728a;
+            margin-bottom: 9px;
+        }
+
+        .progress-track {
+            height: 8px;
+            background: #eceeff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #6256e8;
+            border-radius: 10px;
+        }
+
+        .notes-box {
+            margin-top: 25px;
+            padding: 28px;
+            background: #fcfcff;
+            border: 1px solid #e8eaff;
+            border-radius: 15px;
+            font-size: 16px;
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            min-height: 260px;
+        }
+
+        .page-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .nav-button {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 10px;
+            background: #6256e8;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
+        .nav-button.secondary {
+            background: #efedff;
+            color: #5b50e6;
+        }
+
+        .nav-button.disabled {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .page-number {
+            color: #68728a;
+            font-size: 14px;
+        }
+
+        .complete-form {
+            margin-top: 25px;
+            padding-top: 22px;
+            border-top: 1px solid #eceeff;
+        }
+
+        .complete-button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 11px;
+            background: #16a36a;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .completed-message {
+            padding: 14px;
+            border-radius: 10px;
+            background: #e7f8ef;
+            color: #137849;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .empty-notes {
+            padding: 20px;
+            border-radius: 12px;
+            background: #fff7e8;
+            color: #805b16;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 600px) {
+            .lesson-container {
+                margin-top: 20px;
+                padding: 0 12px 25px;
+            }
+
+            .lesson-card {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .notes-box {
+                padding: 18px;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="lesson-container">
+
+        <div class="top-bar">
+            <a class="back-link"
+               href="{{ url_for('student_dashboard') }}">
+                ← Back to Dashboard
+            </a>
+
+            <span>SmartEdu Learning Platform</span>
+        </div>
+
+        <section class="lesson-card">
+
+            <span class="topic-label">
+                {{ material.topic or "Engineering Mathematics" }}
+            </span>
+
+            <h1>{{ material.title }}</h1>
+
+            {% if material.description %}
+                <p class="lesson-description">
+                    {{ material.description }}
+                </p>
+            {% endif %}
+
+            <div class="progress-area">
+                <div class="progress-text">
+                    <span>Lesson reading progress</span>
+                    <span>
+                        {% if total_pages > 0 %}
+                            Page {{ current_page }} of {{ total_pages }}
+                        {% else %}
+                            Written notes
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill"
+                         style="width: {{ ((current_page / total_pages) * 100) if total_pages > 0 else 0 }}%;">
+                    </div>
+                </div>
+            </div>
+
+            <h2>Study Notes</h2>
+
+            {% if total_pages > 0 %}
+                <div class="notes-box">{{ page_content }}</div>
+                 
+<div class="page-navigation">
+    <div>
+        {% if previous_material %}
+            <a class="nav-button"
+               href="{{ url_for('view_study_material', material_id=previous_material.id) }}">
+                ← Previous Lesson
+            </a>
+        {% else %}
+            <span class="nav-button disabled">← Previous Lesson</span>
+        {% endif %}
+    </div>
+
+    <div class="page-indicator">
+        Lesson {{ lesson_number if lesson_number else 1 }}
+        {% if total_lessons %}
+            of {{ total_lessons }}
+        {% endif %}
+    </div>
+
+    <div>
+        {% if next_material %}
+            <a class="nav-button"
+               href="{{ url_for('view_study_material', material_id=next_material.id) }}">
+                Next Lesson →
+            </a>
+        {% else %}
+            <span class="nav-button disabled">Next Lesson →</span>
+        {% endif %}
+    </div>
+</div>
+
+                
+            {% else %}
+                <div class="empty-notes">
+                    Written notes have not been added to this lesson yet.
+                    Please ask your teacher to add the lesson content.
+                </div>
+            {% endif %}
+
+            {% if session.get('role') == 'student' %}
+                <div class="complete-form">
+                    {% if completed %}
+                        <div class="completed-message">
+                            ✓ Lesson marked as completed
+                        </div>
+                    {% else %}
+                        <form method="POST"
+                              action="{{ url_for('mark_completed', material_id=material.id) }}">
+                            <button type="submit" class="complete-button">
+                                ✓ Mark Lesson as Completed
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+        </section>
+    </main>
+</body>
+</html>

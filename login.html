@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartEdu | Login</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="page">
+
+    <!-- LEFT SIDE -->
+    <section class="hero-section">
+
+        <div class="brand">
+            <div class="brand-icon">🎓</div>
+
+            <div>
+                <h2>Smart<span>Edu</span></h2>
+                <p>Learn • Grow • Build Your Future</p>
+            </div>
+        </div>
+
+        <div class="hero-content">
+
+            <div class="top-text">
+                AI Powered &nbsp; | &nbsp; Personalized &nbsp; | &nbsp; Future Ready
+            </div>
+
+            <h1>
+                AI-Enabled Smart
+                <span>Education</span> and
+                Learning Platform
+            </h1>
+
+            <p class="hero-description">
+                Personalized learning, smarter recommendations,
+                and a brighter future.
+            </p>
+
+            <!-- FEATURE 1 -->
+            <div class="feature">
+                <div class="feature-icon purple">
+                    🧠
+                </div>
+
+                <div>
+                    <h3>AI Learning Paths</h3>
+                    <p>Get personalized study plans</p>
+                </div>
+            </div>
+
+            <!-- FEATURE 2 -->
+            <div class="feature">
+                <div class="feature-icon blue">
+                    📖
+                </div>
+
+                <div>
+                    <h3>Smart Study Materials</h3>
+                    <p>Notes, resources & more</p>
+                </div>
+            </div>
+
+            <!-- FEATURE 3 -->
+            <div class="feature">
+                <div class="feature-icon green">
+                    📝
+                </div>
+
+                <div>
+                    <h3>Interactive Quizzes</h3>
+                    <p>Practice and improve</p>
+                </div>
+            </div>
+
+            <!-- FEATURE 4 -->
+            <div class="feature">
+                <div class="feature-icon orange">
+                    📊
+                </div>
+
+                <div>
+                    <h3>Track Your Progress</h3>
+                    <p>See your growth, achieve more</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="quote">
+            Better Learning<br>
+            Together ♡
+        </div>
+
+    </section>
+
+    <!-- RIGHT SIDE -->
+    <section class="login-section">
+
+        <div class="login-card">
+
+            <div class="cap">
+                🎓
+            </div>
+
+            <h1>Welcome Back!</h1>
+
+            <p class="login-subtitle">
+                Login to your account to continue your learning journey.
+            </p>
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, text in messages %}
+                        <div class="message {% if category == 'success' %}success{% endif %}">
+                            {{ text }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- LOGIN FORM -->
+            <form method="POST" action="{{ url_for('login') }}">
+
+                <!-- EMAIL -->
+                <label for="email">
+                    ✉️ &nbsp; Email Address
+                </label>
+
+                <div class="input-box">
+                    <span>✉</span>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        required>
+                </div>
+
+                <!-- PASSWORD -->
+                <label for="password">
+                    🔒 &nbsp; Password
+                </label>
+
+                <div class="input-box">
+                    <span>🔒</span>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required>
+                </div>
+
+                <!-- ROLE -->
+                <label>
+                    👤 &nbsp; Login As
+                </label>
+
+                <div class="role-container">
+
+                    <label class="role-card">
+                        <input
+                            type="radio"
+                            name="role"
+                            value="student"
+                            checked>
+
+                        <div class="role-content">
+                            <span class="role-icon">🎓</span>
+                            <span>Student</span>
+                            <span class="radio"></span>
+                        </div>
+                    </label>
+
+                    <label class="role-card">
+                        <input
+                            type="radio"
+                            name="role"
+                            value="teacher">
+
+                        <div class="role-content">
+                            <span class="role-icon">👨‍🏫</span>
+                            <span>Teacher</span>
+                            <span class="radio"></span>
+                        </div>
+                    </label>
+
+                </div>
+
+                <!-- LOGIN BUTTON -->
+                <button type="submit" class="login-button">
+                    <span>→</span>
+                    Login
+                </button>
+
+            </form>
+
+            <!-- REGISTRATION LINK -->
+            <div class="register-section">
+                <p>
+                    Don't have a student account?
+                </p>
+
+                <a href="{{ url_for('register') }}" class="register-link">
+                    Create Student Account
+                </a>
+            </div>
+
+            <!-- DIVIDER -->
+            <div class="divider">
+                <span></span>
+                OR
+                <span></span>
+            </div>
+
+            <p class="bottom-text">
+                ✨ Education today &nbsp; ✦ &nbsp;
+                Success tomorrow
+            </p>
+
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>

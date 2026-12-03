@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartEdu | Student Quizzes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#1e293b}
+header{background:#172554;color:white;padding:22px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h1{margin:0;font-size:24px}
+header a{color:white;text-decoration:none}
+main{max-width:950px;margin:30px auto;padding:0 18px}
+.card{background:white;border-radius:14px;padding:23px;margin-bottom:18px;box-shadow:0 5px 22px #0f172a0d}
+.btn{display:inline-block;background:#2563eb;color:white;text-decoration:none;padding:12px 18px;border-radius:8px}
+small{color:#64748b}
+.flash{padding:12px;background:#e0f2fe;border-radius:8px;margin-bottom:15px}
+</style>
+</head>
+<body>
+<header>
+<h1>SmartEdu | Quizzes</h1>
+<nav>
+<a href="{{ url_for('student_dashboard') }}">Dashboard</a> |
+<a href="{{ url_for('logout') }}">Logout</a>
+</nav>
+</header>
+<main>
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="flash">{{ message }}</div>
+{% endfor %}
+{% endwith %}
+
+<section class="card">
+<h2>Available Quizzes</h2>
+<p>Select a quiz to answer its questions and see your score.</p>
+{% for quiz in quizzes %}
+<div class="card">
+<h3>{{ quiz.title or quiz.quiz_title or 'Quiz' }}</h3>
+<p>Subject: {{ quiz.subject or 'Engineering Mathematics' }}</p>
+<p>Topic: {{ quiz.topic or 'General topic' }}</p>
+<p><small>Duration: {{ quiz.duration or 'Not specified' }} minutes</small></p>
+<a class="btn" href="{{ url_for('take_quiz', quiz_id=quiz.id) }}">Attempt Quiz</a>
+</div>
+{% else %}
+<p>No quizzes are available yet. Please check again after your teacher creates a quiz.</p>
+{% endfor %}
+</section>
+</main>
+</body>
+</html>

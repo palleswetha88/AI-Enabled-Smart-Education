@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartEdu | Add Quiz Questions</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6fc;
+            color: #202344;
+        }
+
+        header {
+            background: linear-gradient(120deg, #5746c7, #8171ee);
+            color: white;
+            padding: 25px 6%;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+            font-size: 28px;
+        }
+
+        header p {
+            margin: 0 0 18px;
+            color: #f0edff;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        .panel,
+        .question-card {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 20px rgba(36, 32, 90, 0.07);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #30266e;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            margin: 15px 0 7px;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dfe0ee;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            background: white;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #7564e8;
+            box-shadow: 0 0 0 3px rgba(117, 100, 232, 0.12);
+        }
+
+        button,
+        .btn {
+            display: inline-block;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 17px;
+            background: #6654d9;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover,
+        .btn:hover {
+            background: #5140bd;
+        }
+
+        .btn-light {
+            background: white;
+            color: #5545b8;
+        }
+
+        .btn-light:hover {
+            background: #eeeaff;
+        }
+
+        .muted {
+            color: #747790;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .flash {
+            padding: 13px 15px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+
+        .flash.error {
+            background: #fff0f0;
+            color: #b42318;
+        }
+
+        .flash.success {
+            background: #e9f8ef;
+            color: #18794e;
+        }
+
+        .flash.info {
+            background: #eef3ff;
+            color: #294da8;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .option-label span {
+            display: inline-flex;
+            width: 27px;
+            height: 27px;
+            align-items: center;
+            justify-content: center;
+            background: #eeeaff;
+            color: #5545b8;
+            border-radius: 7px;
+        }
+
+        .question-card {
+            border-left: 4px solid #7564e8;
+        }
+
+        .question-card p {
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .question-number {
+            color: #6654d9;
+            font-weight: bold;
+        }
+
+        .option-item {
+            background: #f7f7fd;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 22px 18px;
+            }
+
+            header h1 {
+                font-size: 23px;
+            }
+
+            .panel,
+            .question-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Add Quiz Questions</h1>
+
+        <p>
+            {{ quiz.title or quiz.quiz_title or 'Quiz' }}
+            ·
+            {{ quiz.topic or quiz.subject or 'Engineering Mathematics' }}
+        </p>
+
+        <a class="btn btn-light"
+           href="{{ url_for('teacher_quizzes') }}">
+            Back to Quiz Center
+        </a>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="panel">
+            <h2>Add a Multiple-Choice Question</h2>
+
+            <p class="muted">
+                Enter the question, four options, and select the correct
+                option. The correct answer will not be displayed to students.
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for('teacher_quiz_questions', quiz_id=quiz.id) }}">
+
+                <label for="question_text">Question</label>
+                <textarea
+                    id="question_text"
+                    name="question_text"
+                    placeholder="Enter your question here"
+                    required
+                ></textarea>
+
+                <label for="option_a" class="option-label">
+                    <span>A</span> Option A
+                </label>
+                <input
+                    id="option_a"
+                    name="option_a"
+                    maxlength="500"
+                    placeholder="Enter option A"
+                    required
+                >
+
+                <label for="option_b" class="option-label">
+                    <span>B</span> Option B
+                </label>
+                <input
+                    id="option_b"
+                    name="option_b"
+                    maxlength="500"
+                    placeholder="Enter option B"
+                    required
+                >
+
+                <label for="option_c" class="option-label">
+                    <span>C</span> Option C
+                </label>
+                <input
+                    id="option_c"
+                    name="option_c"
+                    maxlength="500"
+                    placeholder="Enter option C"
+                    required
+                >
+
+                <label for="option_d" class="option-label">
+                    <span>D</span> Option D
+                </label>
+                <input
+                    id="option_d"
+                    name="option_d"
+                    maxlength="500"
+                    placeholder="Enter option D"
+                    required
+                >
+
+                <label for="correct_option">Correct Answer</label>
+                <select
+                    id="correct_option"
+                    name="correct_option"
+                    required
+                >
+                    <option value="">Choose the correct option</option>
+                    <option value="A">Option A</option>
+                    <option value="B">Option B</option>
+                    <option value="C">Option C</option>
+                    <option value="D">Option D</option>
+                </select>
+
+                <p class="muted">
+                    Select the letter of the correct answer.
+                </p>
+
+                <button type="submit">Save Question</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>Questions Added ({{ questions|length }})</h2>
+
+            {% for question in questions %}
+                <div class="question-card">
+                    <p>
+                        <span class="question-number">
+                            Question {{ loop.index }}.
+                        </span>
+                        <strong>
+                            {{ question.question_text }}
+                        </strong>
+                    </p>
+
+                    <div class="option-item">
+                        <strong>A.</strong> {{ question.option_a }}
+                    </div>
+
+                    <div class="option-item">
+                        <strong>B.</strong> {{ question.option_b }}
+                    </div>
+
+                    <div class="option-item">
+                        <strong>C.</strong> {{ question.option_c }}
+                    </div>
+
+                    <div class="option-item">
+                        <strong>D.</strong> {{ question.option_d }}
+                    </div>
+                </div>
+            {% else %}
+                <div class="panel">
+                    <p class="muted">
+                        No questions have been added to this quiz yet.
+                    </p>
+                </div>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+</html>

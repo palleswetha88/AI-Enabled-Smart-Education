@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartEdu | Quiz Result</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fc;color:#202344;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.card{background:white;max-width:520px;width:100%;padding:35px;border-radius:20px;text-align:center;box-shadow:0 10px 35px #24205a12}
+.score{font-size:54px;font-weight:bold;color:#6654d9;margin:15px 0}
+.muted{color:#747790}
+.btn{display:inline-block;background:#6654d9;color:white;padding:12px 17px;border-radius:9px;text-decoration:none;margin:8px 4px;font-weight:bold}
+.btn-light{background:#eeeaff;color:#5545b8}
+</style>
+</head>
+<body>
+<section class="card">
+<h1>Quiz Submitted!</h1>
+<p class="muted">{{ attempt.quiz_title }}</p>
+<p class="score">{{ attempt.percentage }}%</p>
+<h2>{{ attempt.score }} / {{ attempt.total_questions }}</h2>
+<p>
+{% if attempt.percentage >= 80 %}
+Excellent work! Keep it up.
+{% elif attempt.percentage >= 50 %}
+Good effort! Review the topic and practice again.
+{% else %}
+Keep practicing. Review your study materials and try another quiz.
+{% endif %}
+</p>
+<a class="btn" href="{{ url_for('student_quizzes') }}">More Quizzes</a>
+<a class="btn btn-light" href="{{ url_for('student_dashboard') }}">Dashboard</a>
+</section>
+</body>
+</html>

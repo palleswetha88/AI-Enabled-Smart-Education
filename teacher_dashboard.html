@@ -1,0 +1,547 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartEdu | Teacher Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * { box-sizing: border-box; }
+        .dashboard { min-height: 100vh; }
+        .sidebar { flex-shrink: 0; }
+        .main-content { min-width: 0; }
+
+        .dashboard-logo .brand-icon {
+            width: 42px; height: 42px; border-radius: 13px;
+            background: linear-gradient(135deg,#3658d4,#6555e8);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .dashboard-logo { padding-bottom: 32px; }
+        .sidebar a { display: flex; align-items: center; gap: 12px; }
+
+        .welcome-banner {
+            padding: 28px 30px; border-radius: 22px; margin-bottom: 24px;
+            background: linear-gradient(110deg,#e8e5ff,#e5f2ff);
+            display: flex; justify-content: space-between; align-items: center; gap: 20px;
+        }
+        .welcome-banner h2 { font-size: 25px; color: #172554; margin: 7px 0; }
+        .welcome-banner p { color: #66749a; font-size: 13px; line-height: 1.6; }
+        .eyebrow { color: #6256e8; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
+        .welcome-emoji { font-size: 55px; }
+
+        .quick-card { border: 1px solid #edf0fa; transition: transform .2s; }
+        .quick-card:hover { transform: translateY(-3px); }
+        .quick-card a {
+            display: inline-block; text-decoration: none; color: #594be2;
+            font-weight: 700; font-size: 12px; margin-top: 16px;
+        }
+
+        .section-card {
+            background: white; border: 1px solid #edf0f7; border-radius: 20px;
+            padding: 24px; margin-bottom: 22px; min-width: 0;
+        }
+        .section-card h2 { font-size: 19px; color: #172554; }
+        .section-subtitle { font-size: 12px; color: #7c89a8; margin-top: 5px; line-height: 1.5; }
+        .section-heading {
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
+        }
+        .content-grid {
+            display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 22px; align-items: start;
+        }
+        .form-grid {
+            display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 15px;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+        .form-group label { font-size: 12px; color: #4b5878; font-weight: 600; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; min-width: 0; padding: 12px; border: 1px solid #dce2f0;
+            border-radius: 10px; background: #fafbff; color: #26345c;
+            font-size: 13px; font-family: inherit;
+        }
+        .form-group textarea { resize: vertical; min-height: 100px; line-height: 1.5; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none; border-color: #6256e8; box-shadow: 0 0 0 3px #6256e81a;
+        }
+        .full-width { grid-column: 1/-1; }
+        .primary-button {
+            width: 100%; border: 0; border-radius: 11px; padding: 14px 18px;
+            background: linear-gradient(90deg,#5849df,#7667ef); color: white;
+            font-weight: 700; cursor: pointer; margin-top: 18px; font-size: 14px;
+        }
+        .primary-button:hover { opacity: .94; }
+        .notice { padding: 13px 15px; border-radius: 11px; background: #f0edff; color: #594be2; font-size: 13px; margin: 15px 0; }
+        .notice.error { background: #fff0f0; color: #c83232; }
+        .notice.success { background: #e9f8ef; color: #218653; }
+
+        .item-row { display: flex; align-items: flex-start; gap: 13px; padding: 17px 0; border-top: 1px solid #eef0f6; }
+        .item-icon {
+            width: 43px; height: 43px; border-radius: 13px; background: #eeeaff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; flex-shrink: 0;
+        }
+        .item-info { flex: 1; min-width: 0; }
+        .item-info h3 { font-size: 14px; color: #26345c; margin: 0 0 5px; overflow-wrap: anywhere; }
+        .item-info p { font-size: 12px; color: #7c89a8; line-height: 1.6; overflow-wrap: anywhere; margin: 5px 0; }
+        .item-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .item-actions form { display: inline-block; margin: 0; }
+        .action-link {
+            display: inline-block; padding: 9px 12px; border-radius: 9px;
+            background: #f0edff; color: #594be2; text-decoration: none;
+            font-size: 12px; font-weight: 700; border: 1px solid #e1dcff;
+        }
+        .delete-button {
+            display: inline-block; padding: 9px 12px; border-radius: 9px;
+            background: #fff0f0; color: #c83232; border: 1px solid #ffd4d4;
+            font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .delete-button:hover { background: #ffe0e0; }
+        .empty-state { padding: 24px 8px; text-align: center; color: #8792aa; font-size: 13px; line-height: 1.7; }
+        .logout-link { color: #d14b5b !important; }
+        .sidebar a span:first-child { width: 22px; text-align: center; font-size: 17px; }
+        .form-note { font-size: 11px; color: #8792aa; line-height: 1.5; margin-top: 10px; }
+        .topic-label { display: inline-block; background: #f0edff; color: #594be2; padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; margin-top: 5px; }
+
+        .student-summary {
+            display: flex; align-items: center; gap: 18px; padding: 22px;
+            margin: 20px 0 28px; border: 1px solid #e5e0ff; border-radius: 18px;
+            background: linear-gradient(120deg,#eeeaff,#f4f8ff);
+        }
+        .student-summary-icon {
+            width: 58px; height: 58px; flex-shrink: 0; display: flex;
+            align-items: center; justify-content: center; border-radius: 16px;
+            background: #e1dbff; font-size: 28px;
+        }
+        .student-summary p { margin: 0 0 7px; color: #6256e8; font-size: 13px; font-weight: 600; }
+        .student-summary h3 { margin: 0; color: #172554; font-size: 32px; }
+        .student-list-heading { margin: 0 0 14px; color: #172554; font-size: 16px; }
+        .student-table-wrapper { width: 100%; overflow-x: auto; border: 1px solid #edf0f7; border-radius: 12px; }
+        .student-table { width: 100%; min-width: 440px; border-collapse: collapse; background: #fff; }
+        .student-table th, .student-table td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #eef0f6; font-size: 12px; }
+        .student-table th { background: #f2efff; color: #594be2; font-weight: 700; white-space: nowrap; }
+        .student-table td { color: #4b5878; overflow-wrap: anywhere; }
+        .student-table tbody tr:last-child td { border-bottom: none; }
+        .student-table tbody tr:hover { background: #faf9ff; }
+
+        @media(max-width:1100px) {
+            .quick-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+            .content-grid { grid-template-columns: 1fr; }
+        }
+        @media(max-width:700px) {
+            .dashboard { display: block; }
+            .sidebar {
+                width: 100%; min-height: auto; padding: 15px; display: block;
+                border-right: 0; border-bottom: 1px solid #e8ebf4;
+            }
+            .dashboard-logo { padding: 4px 8px 15px; }
+            .sidebar nav { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+            .sidebar a { font-size: 12px; padding: 9px 10px; }
+            .sidebar-bottom { margin-top: 10px; }
+            .main-content { padding: 20px 14px; }
+            .topbar { gap: 12px; }
+            .topbar h1 { font-size: 22px; }
+            .welcome-banner { padding: 22px; }
+            .welcome-emoji { display: none; }
+            .quick-cards { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .quick-card { padding: 16px; min-height: 150px; }
+            .section-card { padding: 17px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .student-summary { padding: 16px; }
+            .student-summary h3 { font-size: 27px; }
+        }
+        @media(max-width:420px) {
+            .quick-cards { grid-template-columns: 1fr; }
+            .profile small { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="dashboard">
+    <aside class="sidebar">
+        <div class="dashboard-logo">
+            <div class="brand-icon">🎓</div>
+            <span>Smart<span>Edu</span></span>
+        </div>
+
+        <nav>
+            <a class="active" href="#dashboard"><span>⌂</span> Dashboard</a>
+            <a href="#add-material"><span>📚</span> Add Materials</a>
+            <a href="#students-list"><span>👩‍🎓</span> Students</a>
+            <a href="#materials-list"><span>📖</span> Study Materials</a>
+            <a href="#add-quiz"><span>📝</span> Create Quiz</a>
+            <a href="{{ url_for('teacher_quizzes') }}"><span>📋</span> Manage Quizzes</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <nav>
+                <a class="logout-link" href="{{ url_for('logout') }}"><span>↪</span> Logout</a>
+            </nav>
+        </div>
+    </aside>
+
+    <main class="main-content" id="dashboard">
+        <header class="topbar">
+            <div>
+                <p class="small-title">TEACHER WORKSPACE</p>
+                <h1>Teacher Dashboard</h1>
+            </div>
+            <div class="profile">
+                <div class="profile-circle">
+                    {{ (session.get('teacher_name') or session.get('name') or 'T')[0]|upper }}
+                </div>
+                <div>
+                    <strong>{{ session.get('teacher_name') or session.get('name') or 'Teacher' }}</strong>
+                    <small>Educator</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-banner">
+            <div>
+                <span class="eyebrow">TEACHING WORKSPACE</span>
+                <h2>Welcome, {{ session.get('teacher_name') or session.get('name') or 'Teacher' }}! 👋</h2>
+                <p>Create learning resources, prepare quizzes, and help students improve their academic progress.</p>
+            </div>
+            <div class="welcome-emoji">👩‍🏫</div>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="notice {{ 'error' if category == 'error' else 'success' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if message is defined and message %}
+            <div class="notice">{{ message }}</div>
+        {% endif %}
+
+        <section class="quick-cards">
+            <article class="quick-card purple-card">
+                <div class="card-icon">📚</div>
+                <h3>Study Materials</h3>
+                <p>Add notes, links, and learning resources.</p>
+                <a href="#add-material">Add material →</a>
+            </article>
+            <article class="quick-card blue-card">
+                <div class="card-icon">📝</div>
+                <h3>Quizzes</h3>
+                <p>Create quizzes for student practice.</p>
+                <a href="#add-quiz">Create quiz →</a>
+            </article>
+            <article class="quick-card green-card">
+                <div class="card-icon">📋</div>
+                <h3>Manage Questions</h3>
+                <p>Add questions to your created quizzes.</p>
+                <a href="{{ url_for('teacher_quizzes') }}">Manage quizzes →</a>
+            </article>
+            <article class="quick-card orange-card">
+                <div class="card-icon">🎓</div>
+                <h3>Student Learning</h3>
+                <p>Keep learning resources organized in one place.</p>
+                <a href="#materials-list">View materials →</a>
+            </article>
+        </section>
+
+        <section class="content-grid">
+            <!-- ADD STUDY MATERIAL -->
+            <div class="section-card" id="add-material">
+                <h2>➕ Add Study Material</h2>
+                <p class="section-subtitle">Add a resource under one of the five approved topics.</p>
+
+                <form method="POST" action="{{ url_for('add_material') }}">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="material_subject">Subject</label>
+                            <input id="material_subject" name="subject" type="text"
+                                   value="Engineering Mathematics" readonly required>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="material_topic">Topic</label>
+                            <select id="material_topic" name="topic" required>
+                                <option value="">Select a topic</option>
+                                <option value="Differential Calculus">Differential Calculus</option>
+                                <option value="Integral Calculus">Integral Calculus</option>
+                                <option value="Differential Equations">Differential Equations</option>
+                                <option value="Linear Algebra">Linear Algebra</option>
+                                <option value="Probability and Statistics">Probability and Statistics</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="material_title">Material Title</label>
+                            <input id="material_title" name="title" type="text"
+                                   placeholder="Enter the material title" required>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="material_description">Description</label>
+                            <textarea id="material_description" name="description"
+                                      placeholder="Describe what students will learn"></textarea>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="lesson_content">Lesson Notes / Explanation</label>
+                            <textarea id="lesson_content" name="lesson_content" rows="10"
+                                      placeholder="Enter lesson notes, formulas, examples, and explanations..."
+                                      required></textarea>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="video_link">Optional YouTube Video URL</label>
+                            <input type="url" id="video_link" name="video_link"
+                                   placeholder="https://www.youtube.com/watch?v=...">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="material_link">Optional Additional Resource Link</label>
+                            <input id="material_link" name="material_link" type="url"
+                                   placeholder="https://example.com/notes.pdf">
+                        </div>
+                    </div>
+
+                    <button class="primary-button" type="submit">＋ Save Study Material</button>
+                    <p class="form-note">Choose one of the five topics before saving a resource.</p>
+                </form>
+            </div>
+  
+            <!-- CREATE QUIZ -->
+            <div class="section-card" id="add-quiz">
+                <h2>✏️ Create a Quiz</h2>
+                <p class="section-subtitle">Create a quiz, then add questions from the quiz management page.</p>
+
+                <form method="POST" action="{{ url_for('add_quiz') }}">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="quiz_title">Quiz Title</label>
+                            <input id="quiz_title" name="quiz_title" type="text"
+                                   placeholder="e.g. Calculus Practice Quiz" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="quiz_subject">Subject</label>
+                            <input id="quiz_subject" name="subject" type="text"
+                                   value="Engineering Mathematics" readonly required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="quiz_topic">Topic</label>
+                            <select id="quiz_topic" name="topic" required>
+                                <option value="">Select a topic</option>
+                                <option value="Differential Calculus">Differential Calculus</option>
+                                <option value="Integral Calculus">Integral Calculus</option>
+                                <option value="Differential Equations">Differential Equations</option>
+                                <option value="Linear Algebra">Linear Algebra</option>
+                                <option value="Probability and Statistics">Probability and Statistics</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="num_questions">Number of Questions</label>
+                            <input id="num_questions" name="num_questions" type="number"
+                                   min="1" max="100" value="5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="duration">Duration (minutes)</label>
+                            <input id="duration" name="duration" type="number"
+                                   min="1" max="180" value="10" required>
+                        </div>
+                    </div>
+
+                    <button class="primary-button" type="submit">＋ Create Quiz</button>
+                    <p class="form-note">After creating the quiz, use Manage Quizzes to add questions and answer options.</p>
+                    <a class="action-link" style="margin-top:14px;"
+                       href="{{ url_for('teacher_quizzes') }}">Go to Manage Quizzes →</a>
+                </form>
+            </div>
+        </section>
+
+        <!-- REGISTERED STUDENTS OVERVIEW -->
+        <section class="section-card" id="students-list">
+            <div class="section-heading">
+                <div>
+                    <h2>👩‍🎓 Student Overview</h2>
+                    <p class="section-subtitle">View the students registered on the SmartEdu platform.</p>
+                </div>
+                <span class="topic-label">Student Directory</span>
+            </div>
+
+            <div class="student-summary">
+                <div class="student-summary-icon">🎓</div>
+                <div>
+                    <p>Total Registered Students</p>
+                    <h3>{{ total_students|default(0) }}</h3>
+                </div>
+            </div>
+
+            <h3 class="student-list-heading">Registered Students</h3>
+
+            {% if students is defined and students %}
+                <div class="student-table-wrapper">
+                    <table class="student-table">
+                        <thead>
+                            <tr><th>Student ID</th><th>Name</th><th>Email Address</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                                <tr>
+                                    <td>{{ student.get('student_id', '—') }}</td>
+                                    <td>{{ student.get('student_name', '—') }}</td>
+                                    <td>{{ student.get('student_email', '—') }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div style="font-size:32px;margin-bottom:10px;">👩‍🎓</div>
+                    No registered students found.
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- STUDY MATERIALS: FIVE TOPICS -->
+        <section class="section-card" id="materials-list">
+            <div class="section-heading">
+                <div>
+                    <h2>📚 Engineering Mathematics Study Materials</h2>
+                    <p class="section-subtitle">One resource is displayed for each of the five topics.</p>
+                </div>
+                <span class="topic-label">5 Topics</span>
+            </div>
+
+            {% set topics = [
+                ('Differential Calculus', '📐'),
+                ('Integral Calculus', '∫'),
+                ('Differential Equations', '🧮'),
+                ('Linear Algebra', '🔢'),
+                ('Probability and Statistics', '📊')
+            ] %}
+            {% set ns = namespace(displayed_count=0) %}
+
+            {% for topic_name, topic_icon in topics %}
+                {% set found = namespace(item=None) %}
+
+                {% if materials is defined and materials %}
+                    {% for material in materials %}
+                        {% set material_title = material.title|default('', true) %}
+                        {% set material_topic = material.topic|default('', true) %}
+                        {% set title_lower = material_title|string|lower %}
+                        {% set topic_lower = material_topic|string|lower %}
+
+                        {% set matches = (
+                            (topic_name == 'Differential Calculus' and ('differential calculus' in topic_lower or 'differential calculus' in title_lower))
+                            or (topic_name == 'Integral Calculus' and ('integral calculus' in topic_lower or 'integral calculus' in title_lower))
+                            or (topic_name == 'Differential Equations' and ('differential equations' in topic_lower or 'differential equations' in title_lower))
+                            or (topic_name == 'Linear Algebra' and ('linear algebra' in topic_lower or 'linear algebra' in title_lower))
+                            or (topic_name == 'Probability and Statistics' and ('probability and statistics' in topic_lower or 'probability and statistics' in title_lower))
+                        ) %}
+
+                        {% if matches and found.item is none %}
+                            {% set found.item = material %}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+
+                {% if found.item is not none %}
+                    {% set material = found.item %}
+                    {% set ns.displayed_count = ns.displayed_count + 1 %}
+
+                    <div class="item-row">
+                        <div class="item-icon">{{ topic_icon }}</div>
+                        <div class="item-info">
+                            <h3>{{ topic_name }}</h3>
+                            <span class="topic-label">{{ material.title|default('Study Material', true) }}</span>
+                            <p>{{ material.description|default('Study notes and practice resources for this topic.', true) }}</p>
+
+                            <div class="item-actions">
+                                <a class="action-link"
+                                   href="{{ url_for('view_study_material', material_id=material.id) }}">
+                                    Open Lesson →
+                                </a>
+
+                                {% set material_link = material.material_link|default('', true) %}
+                                {% if material_link %}
+                                    <a class="action-link" href="{{ material_link }}"
+                                       target="_blank" rel="noopener noreferrer">
+                                        Additional Resource ↗
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="item-row">
+                        <div class="item-icon">{{ topic_icon }}</div>
+                        <div class="item-info">
+                            <h3>{{ topic_name }}</h3>
+                            <p>No material added for this topic yet.</p>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            {% if ns.displayed_count == 0 %}
+                <p class="form-note">No matching materials have been added yet. Use the form above to add resources.</p>
+            {% endif %}
+        </section>
+
+        <!-- CREATED QUIZZES -->
+        <section class="section-card" id="quizzes-list">
+            <div class="section-heading">
+                <div>
+                    <h2>📝 Created Quizzes</h2>
+                    <p class="section-subtitle">Manage questions or permanently delete a quiz.</p>
+                </div>
+                <a class="action-link" href="{{ url_for('teacher_quizzes') }}">View All Quizzes →</a>
+            </div>
+
+            {% if quizzes is defined and quizzes %}
+                {% for quiz in quizzes %}
+                    {% set quiz_id = quiz.id %}
+                    {% set quiz_title = quiz.quiz_title|default(quiz.title|default('Quiz', true), true) %}
+
+                    <div class="item-row">
+                        <div class="item-icon" style="background:#e4f1ff;">📝</div>
+                        <div class="item-info">
+                            <h3>{{ quiz_title }}</h3>
+                            <p>
+                                {{ quiz.subject|default('Engineering Mathematics', true) }}
+                                {% if quiz.topic is defined and quiz.topic %} · {{ quiz.topic }}{% endif %}
+                            </p>
+                            <div class="item-actions">
+                                <a class="action-link"
+                                   href="{{ url_for('teacher_quiz_questions', quiz_id=quiz_id) }}">
+                                    Manage Questions →
+                                </a>
+                                <form action="{{ url_for('delete_quiz', quiz_id=quiz_id) }}"
+                                      method="POST"
+                                      onsubmit="return confirm('Are you sure you want to permanently delete this quiz and its related questions and attempts? This action cannot be undone.');">
+                                    <button type="submit" class="delete-button">🗑 Delete Quiz</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <div style="font-size:32px;margin-bottom:10px;">📝</div>
+                    No quizzes are displayed yet. Create a quiz using the form above.
+                </div>
+            {% endif %}
+        </section>
+
+        <p style="text-align:center;color:#8792aa;font-size:11px;padding:10px 0 25px;">
+            SmartEdu · Learn • Grow • Build Your Future
+        </p>
+    </main>
+</div>
+</body>
+</html>

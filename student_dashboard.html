@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartEdu | Student Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f7ff;
+            color: #252b45;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-width: 250px;
+            background: #ffffff;
+            border-right: 1px solid #e8e9f5;
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            color: #5b50e6;
+            font-size: 27px;
+            font-weight: 800;
+            padding: 0 12px;
+            margin-bottom: 8px;
+        }
+
+        .brand-subtitle {
+            padding: 0 12px;
+            color: #8990a8;
+            font-size: 12px;
+            margin-bottom: 35px;
+        }
+
+        .nav-label {
+            color: #969bb0;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            padding: 0 12px;
+            margin-bottom: 12px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            color: #70778f;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: 0.2s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: #5b50e6;
+            background: #efedff;
+        }
+
+        .nav-icon {
+            width: 23px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 30px;
+        }
+
+        .logout-link {
+            display: block;
+            padding: 13px 14px;
+            border-radius: 12px;
+            color: #d14e63;
+            background: #fff1f3;
+            font-size: 14px;
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .page-heading {
+            margin: 0;
+            font-size: 25px;
+            font-weight: 750;
+            color: #282c48;
+        }
+
+        .page-subtitle {
+            margin: 7px 0 0;
+            color: #888fa5;
+            font-size: 14px;
+        }
+
+        .profile-chip {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 14px;
+            border: 1px solid #e9eaf5;
+            border-radius: 14px;
+            background: #fff;
+        }
+
+        .profile-avatar {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            color: #5b50e6;
+            background: #efedff;
+            font-weight: 800;
+        }
+
+        .profile-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .profile-role {
+            font-size: 11px;
+            color: #9298ac;
+            margin-top: 3px;
+        }
+
+        .welcome-banner {
+            padding: 30px;
+            border-radius: 22px;
+            color: #fff;
+            background: linear-gradient(125deg, #6559e9, #8b80f1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 12px 30px rgba(91, 80, 230, 0.13);
+        }
+
+        .welcome-banner h2 {
+            margin: 0 0 10px;
+            font-size: 25px;
+        }
+
+        .welcome-banner p {
+            margin: 0;
+            color: #eeecff;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .welcome-emoji {
+            font-size: 60px;
+            opacity: 0.95;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: #fff;
+            padding: 22px;
+            border: 1px solid #ececf7;
+            border-radius: 18px;
+            min-width: 0;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: #efedff;
+            font-size: 21px;
+            margin-bottom: 15px;
+        }
+
+        .stat-number {
+            font-size: 25px;
+            font-weight: 800;
+            color: #343454;
+        }
+
+        .stat-label {
+            color: #8a91a7;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .section-card {
+            background: #fff;
+            border: 1px solid #e9eaf5;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            scroll-margin-top: 20px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #2e3150;
+        }
+
+        .section-heading p {
+            margin: 7px 0 0;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #8b91a7;
+        }
+
+        .section-count {
+            padding: 7px 11px;
+            background: #efedff;
+            color: #5b50e6;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .topic-block {
+            border: 1px solid #ececf7;
+            border-radius: 16px;
+            padding: 18px;
+            margin-top: 16px;
+            background: #fff;
+        }
+
+        .topic-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .topic-icon {
+            display: grid;
+            place-items: center;
+            width: 43px;
+            height: 43px;
+            background: #f0efff;
+            color: #5b50e6;
+            border-radius: 13px;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .topic-heading h3 {
+            margin: 0;
+            color: #343653;
+            font-size: 16px;
+        }
+
+        .topic-heading p {
+            margin: 5px 0 0;
+            color: #9298ab;
+            font-size: 12px;
+        }
+
+        .lesson-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .lesson-card {
+            border: 1px solid #eeeeF7;
+            border-radius: 13px;
+            padding: 16px;
+            background: #fcfcff;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .lesson-title {
+            font-size: 14px;
+            font-weight: 750;
+            color: #363853;
+            overflow-wrap: anywhere;
+        }
+
+        .lesson-description {
+            color: #858ca2;
+            font-size: 12px;
+            line-height: 1.65;
+            margin: 8px 0 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .lesson-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            align-self: flex-start;
+            padding: 5px 8px;
+            border-radius: 8px;
+            background: #f0f1f8;
+            color: #7b8299;
+            font-size: 11px;
+            margin-bottom: 13px;
+        }
+
+        .lesson-status.completed {
+            background: #e6f8ef;
+            color: #258453;
+        }
+
+        .lesson-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 9px;
+            padding: 9px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .btn-primary {
+            background: #6256e8;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #5044d4;
+        }
+
+        .btn-light {
+            background: #efedff;
+            color: #5b50e6;
+        }
+
+        .btn-light:hover {
+            background: #e4e0ff;
+        }
+
+        .btn-success {
+            background: #e6f8ef;
+            color: #258453;
+            cursor: default;
+        }
+
+        .empty-topic {
+            padding: 16px;
+            border: 1px dashed #dedff0;
+            border-radius: 12px;
+            color: #969bb0;
+            background: #fbfbff;
+            font-size: 13px;
+        }
+
+        .progress-overview {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .progress-box {
+            padding: 20px;
+            border-radius: 14px;
+            background: #f8f7ff;
+        }
+
+        .progress-box h3 {
+            margin: 0 0 8px;
+            font-size: 13px;
+            color: #7f86a0;
+            font-weight: 600;
+        }
+
+        .progress-value {
+            font-size: 25px;
+            color: #5b50e6;
+            font-weight: 800;
+        }
+
+        .progress-track {
+            height: 8px;
+            border-radius: 20px;
+            background: #e7e6f4;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #6559e9, #9b91ff);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .form-field {
+            min-width: 0;
+        }
+
+        .form-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #656c85;
+            margin-bottom: 7px;
+        }
+
+        .form-field input,
+        .form-field select {
+            width: 100%;
+            min-width: 0;
+            padding: 11px 12px;
+            border: 1px solid #e2e4f0;
+            border-radius: 10px;
+            background: #fff;
+            color: #333650;
+            outline: none;
+        }
+
+        .form-field input:focus,
+        .form-field select:focus {
+            border-color: #8c83f0;
+            box-shadow: 0 0 0 3px rgba(98, 86, 232, 0.09);
+        }
+
+        .form-subheading {
+            grid-column: 1 / -1;
+            margin: 10px 0 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ededf5;
+            color: #5b50e6;
+            font-size: 14px;
+        }
+
+        .form-actions {
+            margin-top: 22px;
+        }
+
+        .prediction-result {
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 14px;
+            background: #f0efff;
+        }
+
+        .prediction-result h3 {
+            margin: 0 0 8px;
+            color: #5146d1;
+        }
+
+        .prediction-result p {
+            margin: 6px 0;
+            color: #535875;
+            font-size: 14px;
+        }
+
+        .flash-message {
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .flash-message.success {
+            background: #e6f8ef;
+            color: #258453;
+        }
+
+        .flash-message.error,
+        .flash-message.danger {
+            background: #fff0f1;
+            color: #bd394d;
+        }
+
+        .flash-message.warning {
+            background: #fff7e7;
+            color: #966b16;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 500px;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #eeeeF6;
+            text-align: left;
+        }
+
+        .history-table th {
+            color: #777e96;
+            background: #fafaff;
+            font-weight: 700;
+        }
+
+        .history-table td {
+            color: #535975;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 28px 15px;
+            border-radius: 12px;
+            background: #fafaff;
+            color: #8c92a8;
+            font-size: 13px;
+        }
+
+        .assistant-panel {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 20px;
+            background: #f6f4ff;
+            border: 1px solid #e9e5ff;
+            border-radius: 14px;
+        }
+
+        .assistant-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            background: #e7e2ff;
+            color: #5b50e6;
+            border-radius: 14px;
+            font-size: 23px;
+        }
+
+        .assistant-panel h3 {
+            margin: 0 0 8px;
+            font-size: 15px;
+        }
+
+        .assistant-panel p {
+            margin: 0;
+            color: #7d829b;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #a0a5b7;
+            font-size: 11px;
+            padding: 10px 0 20px;
+        }
+
+        @media (max-width: 1100px) {
+            .sidebar {
+                width: 220px;
+                min-width: 220px;
+            }
+
+            .main-content {
+                padding: 22px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .form-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 760px) {
+            .dashboard-layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                padding: 18px;
+                border-right: none;
+                border-bottom: 1px solid #e8e9f5;
+            }
+
+            .brand {
+                margin-bottom: 4px;
+            }
+
+            .brand-subtitle {
+                margin-bottom: 18px;
+            }
+
+            .nav-links {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .sidebar-bottom {
+                margin-top: 15px;
+                padding-top: 10px;
+            }
+
+            .main-content {
+                padding: 16px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .profile-chip {
+                padding: 7px;
+            }
+
+            .profile-details {
+                display: none;
+            }
+
+            .welcome-banner {
+                padding: 23px;
+            }
+
+            .welcome-banner h2 {
+                font-size: 21px;
+            }
+
+            .welcome-emoji {
+                font-size: 42px;
+            }
+
+            .section-card {
+                padding: 18px;
+            }
+
+            .lesson-list,
+            .progress-overview,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading {
+                flex-direction: column;
+            }
+
+            .form-subheading {
+                grid-column: 1;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-link {
+                padding: 11px 9px;
+                font-size: 12px;
+            }
+
+            .page-heading {
+                font-size: 21px;
+            }
+
+            .welcome-emoji {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">SmartEdu</div>
+        <div class="brand-subtitle">Learn • Grow • Build Your Future</div>
+
+        <div class="nav-label">STUDENT MENU</div>
+
+        <nav class="nav-links">
+            <a class="nav-link active" href="#dashboard">
+                <span class="nav-icon">⌂</span> Dashboard
+            </a>
+
+            <a class="nav-link" href="#materials">
+                <span class="nav-icon">📚</span> Study Materials
+            </a>
+
+            <a class="nav-link" href="/student-quizzes">
+                <span class="nav-icon">✍️</span> Quizzes
+            </a>
+
+            <a class="nav-link" href="#progress">
+                <span class="nav-icon">📈</span> My Progress
+            </a>
+
+            <a class="nav-link" href="#grade-prediction">
+                <span class="nav-icon">🎯</span> Grade Prediction
+            </a>
+
+            <a class="nav-link" href="#assistant">
+                <span class="nav-icon">🤖</span> AI Assistant
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a class="logout-link" href="{{ url_for('logout') }}">
+                ↪ &nbsp; Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="dashboard">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-heading">Student Dashboard</h1>
+                <p class="page-subtitle">
+                    Your personalized Engineering Mathematics learning space.
+                </p>
+            </div>
+
+            <div class="profile-chip">
+                <div class="profile-avatar">
+                    {{ (student_name or session.get('username', 'S'))[0]|upper }}
+                </div>
+
+                <div class="profile-details">
+                    <div class="profile-name">
+                        {{ student_name or session.get('username', 'Student') }}
+                    </div>
+                    <div class="profile-role">Engineering Student</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- WELCOME BANNER -->
+        <section class="welcome-banner">
+            <div>
+                <h2>
+                    Welcome back,
+                    {{ student_name or session.get('username', 'Student') }}! 👋
+                </h2>
+
+                <p>
+                    Continue learning at your own pace.
+                    Open your study materials, complete lessons,
+                    attempt quizzes, and track your academic progress.
+                </p>
+            </div>
+
+            <div class="welcome-emoji">🎓</div>
+        </section>
+
+        <!-- DASHBOARD STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon">📚</div>
+                <div class="stat-number">
+                    {{ material_count|default(materials|length if materials is defined else 0) }}
+                </div>
+                <div class="stat-label">Study Materials in Database</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-number">
+                    {{ completed_count|default(completed_material_ids|length if completed_material_ids is defined else 0) }}
+                </div>
+                <div class="stat-label">Completed Lessons</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📝</div>
+                <div class="stat-number">
+                    {{ quizzes|length if quizzes is defined else 0 }}
+                </div>
+                <div class="stat-label">Available Quizzes</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-number">
+                    {{ progress_percentage|default(0) }}%
+                </div>
+                <div class="stat-label">Overall Recorded Progress</div>
+            </div>
+
+        </section>
+
+<!-- STUDY MATERIALS SECTION -->
+<section class="dashboard-section" id="materials">
+
+    <div class="section-heading">
+        <div>
+            <h2>Engineering Mathematics</h2>
+            <p>Choose a topic to explore your written study notes.</p>
+        </div>
+    </div>
+
+    <div class="topic-grid">
+
+        <a class="topic-card"
+           href="{{ url_for('topic_lessons', topic_name='Differential Calculus') }}">
+            <div class="topic-icon">∂</div>
+            <h3>Differential Calculus</h3>
+            <p>Learn limits, continuity, derivatives, and their applications.</p>
+            <span class="topic-action">Explore Topic →</span>
+        </a>
+
+        <a class="topic-card"
+           href="{{ url_for('topic_lessons', topic_name='Integral Calculus') }}">
+            <div class="topic-icon">∫</div>
+            <h3>Integral Calculus</h3>
+            <p>Study integration methods, definite integrals, and applications.</p>
+            <span class="topic-action">Explore Topic →</span>
+        </a>
+
+        <a class="topic-card"
+           href="{{ url_for('topic_lessons', topic_name='Differential Equations') }}">
+            <div class="topic-icon">dy</div>
+            <h3>Differential Equations</h3>
+            <p>Understand differential equations and step-by-step solutions.</p>
+            <span class="topic-action">Explore Topic →</span>
+        </a>
+
+        <a class="topic-card"
+           href="{{ url_for('topic_lessons', topic_name='Linear Algebra') }}">
+            <div class="topic-icon">A</div>
+            <h3>Linear Algebra</h3>
+            <p>Explore matrices, determinants, vectors, and linear systems.</p>
+            <span class="topic-action">Explore Topic →</span>
+        </a>
+
+        <a class="topic-card"
+           href="{{ url_for('topic_lessons', topic_name='Probability and Statistics') }}">
+            <div class="topic-icon">Σ</div>
+            <h3>Probability and Statistics</h3>
+            <p>Learn probability rules, distributions, and statistical methods.</p>
+            <span class="topic-action">Explore Topic →</span>
+        </a>
+
+    </div>
+</section>
+
+
+<style>
+    .topic-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+        margin-top: 22px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .topic-card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 25px;
+        background: #ffffff;
+        border: 1px solid #e8eaff;
+        border-radius: 18px;
+        text-decoration: none;
+        color: #26304a;
+        box-shadow: 0 5px 18px rgba(52, 65, 110, 0.06);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .topic-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(91, 80, 230, 0.12);
+    }
+
+    .topic-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        margin-bottom: 17px;
+        border-radius: 14px;
+        background: #efedff;
+        color: #5b50e6;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .topic-card h3 {
+        margin: 0 0 10px;
+        font-size: 18px;
+    }
+
+    .topic-card p {
+        margin: 0 0 18px;
+        color: #68728a;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .topic-action {
+        margin-top: auto;
+        color: #5b50e6;
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+        .topic-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+
+        <!-- ==================================================
+             STUDY PROGRESS
+        =================================================== -->
+        <section class="section-card" id="progress">
+
+            <div class="section-heading">
+                <div>
+                    <h2>📈 My Study Progress</h2>
+                    <p>
+                        Your completion status is based on the study-material
+                        progress saved for your student account.
+                    </p>
+                </div>
+            </div>
+
+            {% set recorded_completed = completed_count|default(0)|int %}
+            {% set recorded_total = material_count|default(0)|int %}
+            {% set recorded_percentage = progress_percentage|default(0)|int %}
+
+            <div class="progress-overview">
+
+                <div class="progress-box">
+                    <h3>Recorded Completion</h3>
+                    <div class="progress-value">{{ recorded_percentage }}%</div>
+                    <div class="progress-track">
+                        <div class="progress-fill"
+                             style="width: {{ [0, [recorded_percentage, 100]|min]|max }}%;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="progress-box">
+                    <h3>Completed Material Records</h3>
+                    <div class="progress-value">{{ recorded_completed }}</div>
+                    <p style="font-size:12px;color:#8b91a7;margin-bottom:0;">
+                        Completion records saved for your account
+                    </p>
+                </div>
+
+                <div class="progress-box">
+                    <h3>Material Records Available</h3>
+                    <div class="progress-value">{{ recorded_total }}</div>
+                    <p style="font-size:12px;color:#8b91a7;margin-bottom:0;">
+                        Study materials currently stored in the database
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ==================================================
+             GRADE PREDICTION
+        =================================================== -->
+        <section class="section-card" id="grade-prediction">
+
+            <div class="section-heading">
+                <div>
+                    <h2>🎯 Student Grade Prediction</h2>
+                    <p>
+                        Enter your academic and study details to estimate
+                        your final grade using the trained prediction model.
+                    </p>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('predict_grade') }}">
+
+                <div class="form-grid">
+
+                    <h3 class="form-subheading">Student Information</h3>
+
+                    <div class="form-field">
+                        <label for="school">Institution</label>
+                        <select id="school" name="school" required>
+                            <option value="GP">Presidency University</option>
+                            <option value="MS">Presidency School</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="sex">Sex</label>
+                        <select id="sex" name="sex" required>
+                            <option value="F">Female</option>
+                            <option value="M">Male</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="age">Age</label>
+                        <input id="age" type="number" name="age"
+                               min="15" max="30" value="20" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="address">Address Type</label>
+                        <select id="address" name="address" required>
+                            <option value="U">Bengaluru / Urban</option>
+                            <option value="R">Other / Rural</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="famsize">Family Size</label>
+                        <select id="famsize" name="famsize" required>
+                            <option value="GT3">Greater than 3</option>
+                            <option value="LE3">3 or fewer</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="Pstatus">Parents' Cohabitation Status</label>
+                        <select id="Pstatus" name="Pstatus" required>
+                            <option value="T">Living together</option>
+                            <option value="A">Apart</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="Medu">Mother's Education (0–4)</label>
+                        <select id="Medu" name="Medu" required>
+                            <option value="0">0 - None</option>
+                            <option value="1">1 - Primary</option>
+                            <option value="2">2 - Middle school</option>
+                            <option value="3">3 - Secondary</option>
+                            <option value="4" selected>4 - Higher education</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="Fedu">Father's Education (0–4)</label>
+                        <select id="Fedu" name="Fedu" required>
+                            <option value="0">0 - None</option>
+                            <option value="1">1 - Primary</option>
+                            <option value="2">2 - Middle school</option>
+                            <option value="3">3 - Secondary</option>
+                            <option value="4" selected>4 - Higher education</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="Mjob">Mother's Job</label>
+                        <select id="Mjob" name="Mjob" required>
+                            <option value="teacher">Teacher</option>
+                            <option value="health">Healthcare</option>
+                            <option value="services">Services</option>
+                            <option value="at_home">At home</option>
+                            <option value="other" selected>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="Fjob">Father's Job</label>
+                        <select id="Fjob" name="Fjob" required>
+                            <option value="teacher">Teacher</option>
+                            <option value="health">Healthcare</option>
+                            <option value="services">Services</option>
+                            <option value="at_home">At home</option>
+                            <option value="other" selected>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="reason">Reason for Choosing School</label>
+                        <select id="reason" name="reason" required>
+                            <option value="course">Course</option>
+                            <option value="home">Near home</option>
+                            <option value="reputation">Reputation</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="guardian">Guardian</label>
+                        <select id="guardian" name="guardian" required>
+                            <option value="mother">Mother</option>
+                            <option value="father">Father</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <h3 class="form-subheading">Study Habits and Support</h3>
+
+                    <div class="form-field">
+                        <label for="traveltime">Travel Time (1–4)</label>
+                        <select id="traveltime" name="traveltime" required>
+                            <option value="1">1 - Under 15 minutes</option>
+                            <option value="2">2 - 15 to 30 minutes</option>
+                            <option value="3">3 - 30 to 60 minutes</option>
+                            <option value="4">4 - Over 60 minutes</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="studytime">Weekly Study Time (1–4)</label>
+                        <select id="studytime" name="studytime" required>
+                            <option value="1">1 - Under 2 hours</option>
+                            <option value="2">2 - 2 to 5 hours</option>
+                            <option value="3">3 - 5 to 10 hours</option>
+                            <option value="4">4 - Over 10 hours</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="failures">Past Class Failures</label>
+                        <select id="failures" name="failures" required>
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3 or more</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="schoolsup">School Support</label>
+                        <select id="schoolsup" name="schoolsup" required>
+                            <option value="yes">Yes</option>
+                            <option value="no" selected>No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="famsup">Family Educational Support</label>
+                        <select id="famsup" name="famsup" required>
+                            <option value="yes" selected>Yes</option>
+                            <option value="no">No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="paid">Extra Paid Classes</label>
+                        <select id="paid" name="paid" required>
+                            <option value="yes">Yes</option>
+                            <option value="no" selected>No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="activities">Extracurricular Activities</label>
+                        <select id="activities" name="activities" required>
+                            <option value="yes" selected>Yes</option>
+                            <option value="no">No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="nursery">Attended Nursery School</label>
+                        <select id="nursery" name="nursery" required>
+                            <option value="yes" selected>Yes</option>
+                            <option value="no">No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="higher">Wants Higher Education</label>
+                        <select id="higher" name="higher" required>
+                            <option value="yes" selected>Yes</option>
+                            <option value="no">No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="internet">Internet Access</label>
+                        <select id="internet" name="internet" required>
+                            <option value="yes" selected>Yes</option>
+                            <option value="no">No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="romantic">Relationship Status</label>
+                        <select id="romantic" name="romantic" required>
+                            <option value="no" selected>No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
+
+                    <h3 class="form-subheading">Lifestyle and Attendance</h3>
+
+                    <div class="form-field">
+                        <label for="famrel">Family Relationship Quality (1–5)</label>
+                        <select id="famrel" name="famrel" required>
+                            <option value="1">1 - Very poor</option>
+                            <option value="2">2 - Poor</option>
+                            <option value="3">3 - Average</option>
+                            <option value="4" selected>4 - Good</option>
+                            <option value="5">5 - Excellent</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="freetime">Free Time (1–5)</label>
+                        <select id="freetime" name="freetime" required>
+                            <option value="1">1 - Very low</option>
+                            <option value="2">2 - Low</option>
+                            <option value="3" selected>3 - Average</option>
+                            <option value="4">4 - High</option>
+                            <option value="5">5 - Very high</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="goout">Going Out Frequency (1–5)</label>
+                        <select id="goout" name="goout" required>
+                            <option value="1">1 - Very low</option>
+                            <option value="2">2 - Low</option>
+                            <option value="3" selected>3 - Average</option>
+                            <option value="4">4 - High</option>
+                            <option value="5">5 - Very high</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="Dalc">Weekday Alcohol Consumption (1–5)</label>
+                        <select id="Dalc" name="Dalc" required>
+                            <option value="1" selected>1 - Very low</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5 - Very high</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="Walc">Weekend Alcohol Consumption (1–5)</label>
+                        <select id="Walc" name="Walc" required>
+                            <option value="1" selected>1 - Very low</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5 - Very high</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="health">Health Rating (1–5)</label>
+                        <select id="health" name="health" required>
+                            <option value="1">1 - Very poor</option>
+                            <option value="2">2 - Poor</option>
+                            <option value="3" selected>3 - Average</option>
+                            <option value="4">4 - Good</option>
+                            <option value="5">5 - Very good</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="absences">Absences</label>
+                        <input id="absences" type="number" name="absences"
+                               min="0" max="100" value="0" required>
+                    </div>
+
+                    <h3 class="form-subheading">Previous Academic Grades</h3>
+
+                    <div class="form-field">
+                        <label for="g1">First Period Grade (0–20)</label>
+                        <input id="g1" type="number" name="g1"
+                               min="0" max="20" value="12" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="g2">Second Period Grade (0–20)</label>
+                        <input id="g2" type="number" name="g2"
+                               min="0" max="20" value="{{ g2 if g2 is not none else 13 }}"
+                               required>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary"
+                            style="padding:12px 20px;font-size:13px;">
+                        Predict My Grade
+                    </button>
+                </div>
+
+            </form>
+
+            {% if prediction_error %}
+                <div class="flash-message error" style="margin-top:18px;">
+                    {{ prediction_error }}
+                </div>
+            {% endif %}
+
+            {% if prediction is not none %}
+                <div class="prediction-result">
+                    <h3>Prediction Result</h3>
+                    <p>
+                        <strong>Estimated final grade:</strong>
+                        {{ prediction }} / 20
+                    </p>
+                    <p>
+                        This is a model-generated estimate, not a guaranteed
+                        academic result. Your actual grade may differ.
+                    </p>
+                </div>
+            {% endif %}
+
+        </section>
+
+        <!-- ==================================================
+             PREDICTION HISTORY
+        =================================================== -->
+        <section class="section-card" id="prediction-history">
+
+            <div class="section-heading">
+                <div>
+                    <h2>📋 Grade Prediction History</h2>
+                    <p>
+                        Review previous grade predictions saved for your account.
+                    </p>
+                </div>
+            </div>
+
+            {% if prediction_history is defined and prediction_history %}
+
+                <div class="table-wrap">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Previous Grade</th>
+                                <th>Predicted Grade</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for record in prediction_history %}
+                                <tr>
+                                    <td>
+                                        {{ record.get('previous_grade', '—') }}
+                                    </td>
+                                    <td>
+                                        {{ record.get('predicted_grade',
+                                            record.get('prediction',
+                                            record.get('predicted_g3',
+                                            record.get('grade', '—')))) }}
+                                    </td>
+                                    <td>
+                                        {{ record.get('created_at', '—') }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    No prediction history is available yet.
+                    Make a grade prediction to get started.
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- ==================================================
+             QUIZ OVERVIEW
+        =================================================== -->
+        <section class="section-card" id="quizzes">
+
+            <div class="section-heading">
+                <div>
+                    <h2>✍️ Quizzes</h2>
+                    <p>
+                        Practice your understanding of Engineering Mathematics.
+                    </p>
+                </div>
+
+                <a href="/student-quizzes" class="btn btn-light">
+                    View All Quizzes
+                </a>
+            </div>
+
+            {% if quizzes is defined and quizzes %}
+
+                <div class="lesson-list">
+
+                    {% for quiz in quizzes[:4] %}
+                        <article class="lesson-card">
+                            <div class="lesson-title">
+                                {{ quiz.get('title', quiz.get('quiz_title', 'Mathematics Quiz')) }}
+                            </div>
+
+                            <div class="lesson-description">
+                                {{ quiz.get('description', 'Test your understanding of the topic.') }}
+                            </div>
+
+                            <div class="lesson-actions">
+                                <a href="/student-quizzes"
+                                   class="btn btn-primary">
+                                    View Quiz
+                                </a>
+                            </div>
+                        </article>
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    No quizzes are available right now.
+                    Your teacher can add quizzes from the teacher dashboard.
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- ==================================================
+             AI ASSISTANT
+        =================================================== -->
+        <section class="section-card" id="assistant">
+
+            <div class="section-heading">
+                <div>
+                    <h2>🤖 AI Assistant</h2>
+                    <p>Your learning support area.</p>
+                </div>
+            </div>
+
+            <div class="assistant-panel">
+                <div class="assistant-icon">✨</div>
+
+                <div>
+                    <h3>Your SmartEdu learning companion</h3>
+                    <p>
+                        Continue with your study materials, revise completed
+                        lessons, and practice available quizzes. Use the
+                        Grade Prediction section to explore an estimated
+                        academic outcome based on your entered information.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+        <div class="footer-note">
+            SmartEdu | AI-Enabled Smart Education and Learning Platform
+        </div>
+
+    </main>
+</div>
+</body>
+</html>

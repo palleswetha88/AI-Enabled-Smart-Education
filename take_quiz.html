@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartEdu | Attempt Quiz</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6fc;
+            color: #202344;
+        }
+
+        header {
+            background: linear-gradient(120deg, #5746c7, #8171ee);
+            color: white;
+            padding: 26px 6%;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            margin: 0;
+            color: #f0edff;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        .panel,
+        .question-card {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(36, 32, 90, 0.07);
+        }
+
+        .question-card h3 {
+            margin-top: 0;
+            line-height: 1.6;
+        }
+
+        .question-number {
+            color: #6654d9;
+        }
+
+        .answer-option {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 13px;
+            margin: 9px 0;
+            background: #f8f8fe;
+            border: 1px solid #e8e7f5;
+            border-radius: 9px;
+            cursor: pointer;
+            line-height: 1.5;
+        }
+
+        .answer-option:hover {
+            background: #f0edff;
+            border-color: #b9afff;
+        }
+
+        .answer-option input {
+            margin-top: 4px;
+            accent-color: #6654d9;
+        }
+
+        button,
+        .btn {
+            display: inline-block;
+            background: #6654d9;
+            color: white;
+            padding: 13px 20px;
+            border: 0;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        button:hover {
+            background: #5140bd;
+        }
+
+        .muted {
+            color: #747790;
+            line-height: 1.6;
+        }
+
+        .flash {
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            background: #fff0f0;
+            color: #b42318;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 22px 18px;
+            }
+
+            .panel,
+            .question-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>{{ quiz.title or quiz.quiz_title or 'Quiz' }}</h1>
+        <p>
+            {{ quiz.topic or quiz.subject or 'Engineering Mathematics' }}
+        </p>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        {% if questions %}
+            <form method="POST"
+                  action="{{ url_for('take_quiz', quiz_id=quiz.id) }}">
+
+                {% for question in questions %}
+                    <section class="question-card">
+                        <h3>
+                            <span class="question-number">
+                                Q{{ loop.index }}.
+                            </span>
+                            {{ question.question_text }}
+                        </h3>
+
+                        {% for letter, option_text in [
+                            ('A', question.option_a),
+                            ('B', question.option_b),
+                            ('C', question.option_c),
+                            ('D', question.option_d)
+                        ] %}
+                            <label class="answer-option">
+                                <input
+                                    type="radio"
+                                    name="{{ question.id }}"
+                                    value="{{ letter }}"
+                                    required
+                                >
+                                <span>
+                                    <strong>{{ letter }}.</strong>
+                                    {{ option_text }}
+                                </span>
+                            </label>
+                        {% endfor %}
+                    </section>
+                {% endfor %}
+
+                <section class="panel">
+                    <p class="muted">
+                        Review your answers before submitting.
+                        You cannot change them after submission.
+                    </p>
+
+                    <button type="submit">
+                        Submit Quiz
+                    </button>
+                </section>
+            </form>
+        {% else %}
+            <section class="panel">
+                <h2>No questions available</h2>
+                <p class="muted">
+                    Your teacher has not added any questions to this quiz yet.
+                </p>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>
